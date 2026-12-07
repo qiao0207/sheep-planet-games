@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0918">
+<meta name="creative-medium" content="mini-game">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="星球风合成升级小游戏：点两个相邻的同数字合成更大一级，冲到 32。">
+<title>合成升级 · 星球版</title>
+<link rel="preload" as="script" href="game.js">
+<link rel="preload" as="style" href="styles.css">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Nunito:wght@700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Nunito:wght@700;800&display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4l2.8 6.1 6.6.7-4.9 4.4 1.3 6.5L12 16.8 6.2 20.1l1.3-6.5L2.6 9.2l6.6-.7z"/></symbol>
+  <symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.4"/><ellipse cx="12" cy="12" rx="10.2" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></symbol>
+  <symbol id="i-comet" viewBox="0 0 24 24"><circle cx="16.4" cy="7.6" r="4.1"/><path d="M13 11.2 3.4 20.8M15.6 13.8 8.6 20.8M10.4 8.8 4.8 14.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="app">
+  <header class="hud">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><use href="#i-star"></use></svg>
+      </span>
+      <span class="brand__text">合成升级<em>星球版</em></span>
+    </div>
+    <div class="hud__actions">
+      <button type="button" class="chip" id="btnSound" aria-pressed="true">音效开</button>
+      <button type="button" class="chip" id="btnHint">提示</button>
+      <button type="button" class="chip chip--ghost" id="btnRestart">重来</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><span>最高</span><b id="statMax">2</b></div>
+    <div class="stat"><span>步数</span><b id="statMoves">0</b></div>
+    <div class="stat"><span>剩余</span><b id="statLeft">16</b></div>
+    <div class="stat"><span>目标</span><b>32</b></div>
+  </div>
+
+  <div class="panel board-wrap">
+    <div class="board" id="board" role="application" aria-label="合成棋盘"></div>
+  </div>
+
+  <div class="adslot" id="adSlot" data-ad-slot="banner_bottom" data-ad-state="placeholder">
+    <span class="adslot__tag">广告位</span>
+    <span>banner_bottom · 接入点预留</span>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<section class="veil" id="startScreen">
+  <div class="card">
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 200 140" width="100%" height="100%">
+        <defs>
+          <radialGradient id="gPlanet" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#FFD79A"/><stop offset="55%" stop-color="#F0A868"/><stop offset="100%" stop-color="#B96A4E"/>
+          </radialGradient>
+        </defs>
+        <rect x="34" y="26" width="52" height="52" rx="14" fill="#241c44" stroke="#7FE3C4" stroke-width="2.5"/>
+        <text x="60" y="62" font-size="26" font-weight="800" fill="#FFC964" text-anchor="middle" font-family="Nunito, sans-serif">2</text>
+        <rect x="114" y="26" width="52" height="52" rx="14" fill="#241c44" stroke="#A78BFA" stroke-width="2.5"/>
+        <text x="140" y="62" font-size="26" font-weight="800" fill="#A78BFA" text-anchor="middle" font-family="Nunito, sans-serif">4</text>
+        <rect x="74" y="84" width="52" height="52" rx="14" fill="#241c44" stroke="#FF8264" stroke-width="2.5"/>
+        <text x="100" y="120" font-size="26" font-weight="800" fill="#FF8264" text-anchor="middle" font-family="Nunito, sans-serif">8</text>
+        <circle cx="100" cy="52" r="20" fill="url(#gPlanet)" opacity=".95"/>
+        <circle cx="168" cy="112" r="3" fill="#FBF3E6" opacity=".6"/>
+      </svg>
+    </div>
+    <h1 class="card__title">合成升级 <span>星球版</span></h1>
+    <p class="card__lead">点两个<b>相同数字</b>就能合成更大一级，冲到 <b>32</b> 过关。</p>
+    <ul class="rules">
+      <li><i>1</i>先点一个，再点另一个相同数字</li>
+      <li><i>2</i>合成后空位保留，步数越少越好</li>
+      <li><i>3</i>找不到相同的了，点提示会帮你高亮</li>
+    </ul>
+    <p class="card__best" id="bestLine">最好成绩：0 步</p>
+    <button type="button" class="btn btn--primary" id="btnStart">开始游戏</button>
+    <p class="tag-row">电脑鼠标点 · 手机手指点</p>
+  </div>
+</section>
+
+<section class="veil is-hidden" id="resultScreen">
+  <div class="card card--result">
+    <p class="card__kicker" id="resultKicker">合成完成</p>
+    <h2 class="card__title" id="resultTitle">合成出 32</h2>
+    <p class="card__lead" id="resultLead"></p>
+    <button type="button" class="btn btn--primary" id="btnAgain">再来一局</button>
+    <button type="button" class="btn btn--quiet" id="btnShare">看广告再来一局</button>
+    <button type="button" class="btn btn--share" id="btnShareLink">分享给好友</button>
+    <p class="share-hint" id="shareStatus" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<script src="game.js"></script>
+</body>
+</html>
