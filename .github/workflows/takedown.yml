@@ -1,0 +1,23 @@
+name: takedown
+on:
+  push:
+    paths:
+      - '.github/workflows/takedown.yml'
+permissions:
+  contents: write
+jobs:
+  wipe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          find . -maxdepth 1 ! -name .git ! -name .github ! -name . -exec rm -rf {} +
+          cat > index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><title>已下架</title><body style="font-family:system-ui;height:100vh;display:flex;align-items:center;justify-content:center;background:#111;color:#eee"><div style="text-align:center"><h1>成品已全部下架</h1><p style="color:#999">AI公司 2026-12-07 全量清空。</p></div></body>
+          HTML
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m "下架全部成品" || echo nothing
+          git push
